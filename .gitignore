@@ -1,0 +1,23 @@
+# environments and caches
+.venv/
+hf_cache/
+__pycache__/
+*.pyc
+
+# LoRA adapters are over GitHub's 100 MB limit (publish them on Hugging Face instead)
+adapters/
+
+# Arena data copies: recreate with  python scripts/01_prep.py
+data/*.jsonl
+viewer/data/
+
+# old laptop (4-bit) runs and tiny code-check runs, superseded by the full-precision Vast runs
+results/*_4bit.csv
+charts/*_4bit*/
+results/qwen-tiny*
+viewer/demo.html
+
+# zips and local junk
+*.zip
+.DS_Store
+Thumbs.db

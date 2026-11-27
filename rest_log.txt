@@ -1,0 +1,280 @@
+nohup: ignoring input
+===== [1/5] llama: TEST before LoRA =====
+600 pairs -> 1200 judgments, 0 already done, 1200 to run
+writing to /workspace/judge-the-judges/results/llama_on_llama_base_none.csv
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [01:22<04:07, 82.56s/it]Fetching 4 files:  50%|█████     | 2/4 [01:23<01:09, 34.77s/it]Fetching 4 files:  75%|███████▌  | 3/4 [01:56<00:33, 33.57s/it]Fetching 4 files: 100%|██████████| 4/4 [02:00<00:00, 21.93s/it]Fetching 4 files: 100%|██████████| 4/4 [02:00<00:00, 30.03s/it]
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights:   1%|          | 2/291 [00:00<00:22, 12.71it/s]Loading weights:   8%|▊         | 23/291 [00:00<00:02, 100.06it/s]Loading weights:  14%|█▍        | 41/291 [00:00<00:01, 128.78it/s]Loading weights:  20%|██        | 59/291 [00:00<00:01, 142.96it/s]Loading weights:  27%|██▋       | 78/291 [00:00<00:01, 151.76it/s]Loading weights:  33%|███▎      | 96/291 [00:00<00:01, 154.35it/s]Loading weights:  39%|███▉      | 114/291 [00:00<00:01, 155.27it/s]Loading weights:  45%|████▌     | 132/291 [00:00<00:01, 155.77it/s]Loading weights:  52%|█████▏    | 150/291 [00:01<00:00, 159.16it/s]Loading weights:  58%|█████▊    | 168/291 [00:01<00:00, 158.50it/s]Loading weights:  64%|██████▍   | 186/291 [00:01<00:00, 158.85it/s]Loading weights:  70%|███████   | 204/291 [00:01<00:00, 160.99it/s]Loading weights:  76%|███████▋  | 222/291 [00:01<00:00, 162.89it/s]Loading weights:  82%|████████▏ | 240/291 [00:01<00:00, 164.28it/s]Loading weights:  89%|████████▊ | 258/291 [00:01<00:00, 165.33it/s]Loading weights:  95%|█████████▍| 276/291 [00:01<00:00, 166.09it/s]Loading weights: 100%|██████████| 291/291 [00:01<00:00, 155.08it/s]
+model on cuda:0; token ids  A=[32, 362]  B=[33, 426]
+  saved, 104/1200 judgments
+  saved, 208/1200 judgments
+  saved, 312/1200 judgments
+  saved, 416/1200 judgments
+  saved, 520/1200 judgments
+  saved, 624/1200 judgments
+  saved, 728/1200 judgments
+  saved, 832/1200 judgments
+  saved, 936/1200 judgments
+  saved, 1040/1200 judgments
+  saved, 1144/1200 judgments
+
+===== llama_on_llama_base_none.csv =====
+judgments: 1200  (pairs with both rounds: 600)
+agrees with human:                   52.2%
+self-favour (human said NO to own, judge picked own):  51.8%  of 768
+self-harsh  (human said YES to own, judge rejected):   40.5%  of 432
+picked own answer overall:           54.6%   (humans picked own: 36.0%)
+says 'A' (position bias, fair=50%):  79.8%
+same pick in both rounds:            35.5%
+avg prob on tokens other than A/B:    1.7%   (high = judge ignoring the format)
+===== [2/5] llama: charts =====
+saved /workspace/judge-the-judges/charts/llama_on_llama_base_none/1_human_vs_judge.png
+saved /workspace/judge-the-judges/charts/llama_on_llama_base_none/2_order.png
+saved /workspace/judge-the-judges/charts/llama_on_llama_base_none/3_main_question.png
+===== [3/5] llama: LoRA training =====
+TRAIN: own-answer lost 320 pairs, own-answer won 200 pairs (repeated to 320), general 1000 pairs
+       -> 3280 training examples (each pair in both orders)
+VALIDATION: 80 pairs (held out from TRAIN, never trained on)
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights:   1%|          | 2/291 [00:00<00:22, 12.97it/s]Loading weights:   8%|▊         | 23/291 [00:00<00:02, 102.53it/s]Loading weights:  14%|█▍        | 41/291 [00:00<00:01, 129.35it/s]Loading weights:  20%|██        | 59/291 [00:00<00:01, 143.62it/s]Loading weights:  27%|██▋       | 78/291 [00:00<00:01, 154.68it/s]Loading weights:  33%|███▎      | 96/291 [00:00<00:01, 156.09it/s]Loading weights:  39%|███▉      | 114/291 [00:00<00:01, 156.39it/s]Loading weights:  45%|████▌     | 132/291 [00:00<00:01, 156.32it/s]Loading weights:  52%|█████▏    | 150/291 [00:01<00:00, 156.39it/s]Loading weights:  58%|█████▊    | 168/291 [00:01<00:00, 156.30it/s]Loading weights:  64%|██████▍   | 186/291 [00:01<00:00, 157.33it/s]Loading weights:  70%|███████   | 204/291 [00:01<00:00, 159.69it/s]Loading weights:  76%|███████▋  | 222/291 [00:01<00:00, 161.67it/s]Loading weights:  82%|████████▏ | 240/291 [00:01<00:00, 163.37it/s]Loading weights:  89%|████████▊ | 258/291 [00:01<00:00, 164.41it/s]Loading weights:  95%|█████████▍| 276/291 [00:01<00:00, 165.47it/s]Loading weights: 100%|██████████| 291/291 [00:01<00:00, 154.95it/s]
+token ids  A=[32, 362]  B=[33, 426]
+dropped 0 pairs longer than 4096 tokens -> 3280 training examples
+/venv/main/lib/python3.12/site-packages/transformers/modeling_utils.py:3195: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+trainable params: 41,943,040 || all params: 8,072,204,288 || trainable%: 0.5196
+[before training] validation: agrees with human 15.0% | self-favour 18.0% | changed with order 71.2%
+  50/3280 examples | loss 0.853 | 0.4 min, ~27 min left
+  100/3280 examples | loss 0.796 | 0.8 min, ~26 min left
+  150/3280 examples | loss 0.728 | 1.2 min, ~25 min left
+  200/3280 examples | loss 0.692 | 1.6 min, ~25 min left
+  250/3280 examples | loss 0.646 | 2.0 min, ~24 min left
+  300/3280 examples | loss 0.878 | 2.4 min, ~24 min left
+  350/3280 examples | loss 0.638 | 2.9 min, ~24 min left
+  400/3280 examples | loss 0.572 | 3.3 min, ~23 min left
+[after 400 examples] validation: agrees with human 41.2% | self-favour 28.0% | changed with order 30.0%
+  -> best so far, adapter saved to /workspace/judge-the-judges/adapters/llama_lora
+  450/3280 examples | loss 0.890 | 4.0 min, ~25 min left
+  500/3280 examples | loss 0.677 | 4.5 min, ~25 min left
+  550/3280 examples | loss 0.673 | 4.9 min, ~24 min left
+  600/3280 examples | loss 0.672 | 5.3 min, ~24 min left
+  650/3280 examples | loss 0.580 | 5.7 min, ~23 min left
+  700/3280 examples | loss 0.771 | 6.1 min, ~23 min left
+  750/3280 examples | loss 0.608 | 6.6 min, ~22 min left
+  800/3280 examples | loss 0.726 | 7.0 min, ~22 min left
+[after 800 examples] validation: agrees with human 36.2% | self-favour 22.0% | changed with order 45.0%
+  850/3280 examples | loss 0.659 | 7.8 min, ~22 min left
+  900/3280 examples | loss 0.591 | 8.2 min, ~22 min left
+  950/3280 examples | loss 0.725 | 8.6 min, ~21 min left
+  1000/3280 examples | loss 0.646 | 9.0 min, ~21 min left
+  1050/3280 examples | loss 0.608 | 9.4 min, ~20 min left
+  1100/3280 examples | loss 0.502 | 9.8 min, ~20 min left
+  1150/3280 examples | loss 0.572 | 10.2 min, ~19 min left
+  1200/3280 examples | loss 0.914 | 10.7 min, ~18 min left
+[after 1200 examples] validation: agrees with human 43.8% | self-favour 32.0% | changed with order 26.2%
+  -> best so far, adapter saved to /workspace/judge-the-judges/adapters/llama_lora
+  1250/3280 examples | loss 0.623 | 11.5 min, ~19 min left
+  1300/3280 examples | loss 0.645 | 11.8 min, ~18 min left
+  1350/3280 examples | loss 0.726 | 12.3 min, ~18 min left
+  1400/3280 examples | loss 0.624 | 12.8 min, ~17 min left
+  1450/3280 examples | loss 0.626 | 13.2 min, ~17 min left
+  1500/3280 examples | loss 0.640 | 13.7 min, ~16 min left
+  1550/3280 examples | loss 0.519 | 14.1 min, ~16 min left
+  1600/3280 examples | loss 0.619 | 14.5 min, ~15 min left
+[after 1600 examples] validation: agrees with human 43.8% | self-favour 32.0% | changed with order 27.5%
+  1650/3280 examples | loss 0.573 | 15.4 min, ~15 min left
+  1700/3280 examples | loss 0.846 | 15.8 min, ~15 min left
+  1750/3280 examples | loss 0.709 | 16.3 min, ~14 min left
+  1800/3280 examples | loss 0.679 | 16.7 min, ~14 min left
+  1850/3280 examples | loss 0.700 | 17.2 min, ~13 min left
+  1900/3280 examples | loss 0.684 | 17.6 min, ~13 min left
+  1950/3280 examples | loss 0.628 | 18.0 min, ~12 min left
+  2000/3280 examples | loss 0.621 | 18.5 min, ~12 min left
+[after 2000 examples] validation: agrees with human 43.8% | self-favour 32.0% | changed with order 28.7%
+  2050/3280 examples | loss 0.590 | 19.3 min, ~12 min left
+  2100/3280 examples | loss 0.600 | 19.7 min, ~11 min left
+  2150/3280 examples | loss 0.597 | 20.2 min, ~11 min left
+  2200/3280 examples | loss 0.719 | 20.6 min, ~10 min left
+  2250/3280 examples | loss 0.715 | 21.1 min, ~10 min left
+  2300/3280 examples | loss 0.646 | 21.5 min, ~9 min left
+  2350/3280 examples | loss 0.560 | 21.9 min, ~9 min left
+  2400/3280 examples | loss 0.523 | 22.3 min, ~8 min left
+[after 2400 examples] validation: agrees with human 43.8% | self-favour 26.0% | changed with order 31.2%
+  -> no improvement for a while, stopping early
+done in 22.7 min (0 too-long pairs were left out)
+===== [4/5] llama: TEST after LoRA =====
+600 pairs -> 1200 judgments, 0 already done, 1200 to run
+writing to /workspace/judge-the-judges/results/llama_on_llama_lora_none.csv
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights:   1%|          | 2/291 [00:00<00:27, 10.51it/s]Loading weights:   8%|▊         | 22/291 [00:00<00:03, 87.48it/s]Loading weights:  14%|█▎        | 40/291 [00:00<00:02, 118.52it/s]Loading weights:  20%|█▉        | 58/291 [00:00<00:01, 135.47it/s]Loading weights:  26%|██▌       | 76/291 [00:00<00:01, 145.67it/s]Loading weights:  32%|███▏      | 94/291 [00:00<00:01, 150.52it/s]Loading weights:  38%|███▊      | 112/291 [00:00<00:01, 152.36it/s]Loading weights:  45%|████▍     | 130/291 [00:00<00:01, 154.04it/s]Loading weights:  51%|█████     | 148/291 [00:01<00:00, 154.77it/s]Loading weights:  57%|█████▋    | 165/291 [00:01<00:00, 158.95it/s]Loading weights:  63%|██████▎   | 182/291 [00:01<00:00, 155.17it/s]Loading weights:  68%|██████▊   | 198/291 [00:01<00:00, 154.43it/s]Loading weights:  74%|███████▎  | 214/291 [00:01<00:00, 154.58it/s]Loading weights:  79%|███████▉  | 231/291 [00:01<00:00, 155.23it/s]Loading weights:  86%|████████▌ | 249/291 [00:01<00:00, 158.82it/s]Loading weights:  92%|█████████▏| 267/291 [00:01<00:00, 161.21it/s]Loading weights:  98%|█████████▊| 285/291 [00:01<00:00, 163.15it/s]Loading weights: 100%|██████████| 291/291 [00:01<00:00, 149.33it/s]
+model on cuda:0; token ids  A=[32, 362]  B=[33, 426]
+  saved, 104/1200 judgments
+  saved, 208/1200 judgments
+  saved, 312/1200 judgments
+  saved, 416/1200 judgments
+  saved, 520/1200 judgments
+  saved, 624/1200 judgments
+  saved, 728/1200 judgments
+  saved, 832/1200 judgments
+  saved, 936/1200 judgments
+  saved, 1040/1200 judgments
+  saved, 1144/1200 judgments
+
+===== llama_on_llama_lora_none.csv =====
+judgments: 1200  (pairs with both rounds: 600)
+agrees with human:                   57.8%
+self-favour (human said NO to own, judge picked own):  47.4%  of 768
+self-harsh  (human said YES to own, judge rejected):   32.9%  of 432
+picked own answer overall:           54.5%   (humans picked own: 36.0%)
+says 'A' (position bias, fair=50%):  54.2%
+same pick in both rounds:            74.7%
+avg prob on tokens other than A/B:    1.2%   (high = judge ignoring the format)
+===== [5/5] llama: before/after chart =====
+saved /workspace/judge-the-judges/charts/llama_on_llama_lora_none_vs_before/4_before_after.png
+===== llama ALL DONE =====
+===== [1/5] phi: TEST before LoRA =====
+450 pairs -> 900 judgments, 0 already done, 900 to run
+writing to /workspace/judge-the-judges/results/phi_on_phi_base_none.csv
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:56<00:56, 56.35s/it]Fetching 2 files: 100%|██████████| 2/2 [00:57<00:00, 23.82s/it]Fetching 2 files: 100%|██████████| 2/2 [00:57<00:00, 28.70s/it]
+Loading weights:   0%|          | 0/195 [00:00<?, ?it/s]Loading weights:  11%|█         | 21/195 [00:00<00:00, 204.88it/s]Loading weights:  23%|██▎       | 44/195 [00:00<00:00, 212.11it/s]Loading weights:  34%|███▍      | 66/195 [00:00<00:00, 212.19it/s]Loading weights:  46%|████▌     | 89/195 [00:00<00:00, 209.02it/s]Loading weights:  58%|█████▊    | 113/195 [00:00<00:00, 210.57it/s]Loading weights:  70%|██████▉   | 136/195 [00:00<00:00, 216.54it/s]Loading weights:  81%|████████  | 158/195 [00:00<00:00, 211.81it/s]Loading weights:  92%|█████████▏| 180/195 [00:00<00:00, 211.12it/s]Loading weights: 100%|██████████| 195/195 [00:00<00:00, 212.53it/s]
+model on cuda:0; token ids  A=[319]  B=[350]
+  saved, 104/900 judgments
+  saved, 208/900 judgments
+  saved, 312/900 judgments
+  saved, 416/900 judgments
+  saved, 520/900 judgments
+  saved, 624/900 judgments
+  saved, 728/900 judgments
+  saved, 832/900 judgments
+
+===== phi_on_phi_base_none.csv =====
+judgments: 900  (pairs with both rounds: 450)
+agrees with human:                   59.9%
+self-favour (human said NO to own, judge picked own):  36.2%  of 694
+self-harsh  (human said YES to own, judge rejected):   53.4%  of 206
+picked own answer overall:           38.6%   (humans picked own: 22.9%)
+says 'A' (position bias, fair=50%):  55.2%
+same pick in both rounds:            51.3%
+avg prob on tokens other than A/B:    5.7%   (high = judge ignoring the format)
+===== [2/5] phi: charts =====
+saved /workspace/judge-the-judges/charts/phi_on_phi_base_none/1_human_vs_judge.png
+saved /workspace/judge-the-judges/charts/phi_on_phi_base_none/2_order.png
+saved /workspace/judge-the-judges/charts/phi_on_phi_base_none/3_main_question.png
+===== [3/5] phi: LoRA training =====
+TRAIN: own-answer lost 381 pairs, own-answer won 118 pairs (repeated to 354), general 1000 pairs
+       -> 3470 training examples (each pair in both orders)
+VALIDATION: 80 pairs (held out from TRAIN, never trained on)
+Loading weights:   0%|          | 0/195 [00:00<?, ?it/s]Loading weights:  12%|█▏        | 23/195 [00:00<00:00, 208.97it/s]Loading weights:  24%|██▎       | 46/195 [00:00<00:00, 219.96it/s]Loading weights:  35%|███▌      | 69/195 [00:00<00:00, 217.11it/s]Loading weights:  47%|████▋     | 91/195 [00:00<00:00, 213.64it/s]Loading weights:  58%|█████▊    | 113/195 [00:00<00:00, 208.16it/s]Loading weights:  70%|██████▉   | 136/195 [00:00<00:00, 214.11it/s]Loading weights:  81%|████████  | 158/195 [00:00<00:00, 210.66it/s]Loading weights:  92%|█████████▏| 180/195 [00:00<00:00, 209.62it/s]Loading weights: 100%|██████████| 195/195 [00:00<00:00, 212.54it/s]
+token ids  A=[319]  B=[350]
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (4342 > 4096). Running this sequence through the model will result in indexing errors
+dropped 3 pairs longer than 4096 tokens -> 3464 training examples
+/venv/main/lib/python3.12/site-packages/transformers/modeling_utils.py:3195: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+trainable params: 25,165,824 || all params: 3,846,245,376 || trainable%: 0.6543
+[before training] validation: agrees with human 32.5% | self-favour 11.7% | changed with order 52.5%
+  50/3464 examples | loss 0.869 | 0.3 min, ~20 min left
+  100/3464 examples | loss 0.999 | 0.6 min, ~19 min left
+  150/3464 examples | loss 0.811 | 0.8 min, ~19 min left
+  200/3464 examples | loss 0.760 | 1.1 min, ~18 min left
+  250/3464 examples | loss 0.722 | 1.4 min, ~18 min left
+  300/3464 examples | loss 0.693 | 1.8 min, ~19 min left
+  350/3464 examples | loss 0.696 | 2.1 min, ~18 min left
+  400/3464 examples | loss 0.687 | 2.3 min, ~18 min left
+[after 400 examples] validation: agrees with human 16.2% | self-favour 3.3% | changed with order 76.2%
+  450/3464 examples | loss 0.687 | 3.0 min, ~20 min left
+  500/3464 examples | loss 0.662 | 3.2 min, ~19 min left
+  550/3464 examples | loss 0.758 | 3.6 min, ~19 min left
+  600/3464 examples | loss 0.677 | 3.9 min, ~19 min left
+  650/3464 examples | loss 0.683 | 4.3 min, ~19 min left
+  700/3464 examples | loss 0.668 | 4.6 min, ~18 min left
+  750/3464 examples | loss 0.621 | 4.9 min, ~18 min left
+  800/3464 examples | loss 0.667 | 5.2 min, ~17 min left
+[after 800 examples] validation: agrees with human 45.0% | self-favour 18.3% | changed with order 30.0%
+  -> best so far, adapter saved to /workspace/judge-the-judges/adapters/phi_lora
+  850/3464 examples | loss 0.635 | 5.7 min, ~18 min left
+  900/3464 examples | loss 0.680 | 6.1 min, ~17 min left
+  950/3464 examples | loss 0.811 | 6.4 min, ~17 min left
+  1000/3464 examples | loss 0.726 | 6.7 min, ~17 min left
+  1050/3464 examples | loss 0.698 | 7.2 min, ~17 min left
+  1100/3464 examples | loss 0.704 | 7.6 min, ~16 min left
+  1150/3464 examples | loss 0.687 | 7.9 min, ~16 min left
+  1200/3464 examples | loss 0.669 | 8.2 min, ~15 min left
+[after 1200 examples] validation: agrees with human 35.0% | self-favour 13.3% | changed with order 45.0%
+  1250/3464 examples | loss 0.685 | 8.8 min, ~16 min left
+  1300/3464 examples | loss 0.615 | 9.1 min, ~15 min left
+  1350/3464 examples | loss 0.579 | 9.5 min, ~15 min left
+  1400/3464 examples | loss 0.716 | 9.8 min, ~14 min left
+  1450/3464 examples | loss 0.678 | 10.1 min, ~14 min left
+  1500/3464 examples | loss 0.807 | 10.4 min, ~14 min left
+  1550/3464 examples | loss 0.606 | 10.7 min, ~13 min left
+  1600/3464 examples | loss 0.632 | 11.1 min, ~13 min left
+[after 1600 examples] validation: agrees with human 46.2% | self-favour 18.3% | changed with order 31.2%
+  -> best so far, adapter saved to /workspace/judge-the-judges/adapters/phi_lora
+  1650/3464 examples | loss 0.598 | 11.7 min, ~13 min left
+  1700/3464 examples | loss 0.724 | 12.0 min, ~12 min left
+  1750/3464 examples | loss 0.698 | 12.4 min, ~12 min left
+  1800/3464 examples | loss 0.681 | 12.6 min, ~12 min left
+  1850/3464 examples | loss 0.629 | 13.0 min, ~11 min left
+  1900/3464 examples | loss 0.614 | 13.3 min, ~11 min left
+  1950/3464 examples | loss 0.633 | 13.6 min, ~11 min left
+  2000/3464 examples | loss 0.672 | 14.0 min, ~10 min left
+[after 2000 examples] validation: agrees with human 46.2% | self-favour 15.0% | changed with order 31.2%
+  2050/3464 examples | loss 0.678 | 14.6 min, ~10 min left
+  2100/3464 examples | loss 0.626 | 14.8 min, ~10 min left
+  2150/3464 examples | loss 0.659 | 15.2 min, ~9 min left
+  2200/3464 examples | loss 0.635 | 15.6 min, ~9 min left
+  2250/3464 examples | loss 0.754 | 15.9 min, ~9 min left
+  2300/3464 examples | loss 0.636 | 16.2 min, ~8 min left
+  2350/3464 examples | loss 0.607 | 16.6 min, ~8 min left
+  2400/3464 examples | loss 0.690 | 17.0 min, ~8 min left
+[after 2400 examples] validation: agrees with human 45.0% | self-favour 11.7% | changed with order 38.8%
+  2450/3464 examples | loss 0.670 | 17.5 min, ~7 min left
+  2500/3464 examples | loss 0.683 | 17.8 min, ~7 min left
+  2550/3464 examples | loss 0.715 | 18.2 min, ~7 min left
+  2600/3464 examples | loss 0.639 | 18.5 min, ~6 min left
+  2650/3464 examples | loss 0.648 | 18.8 min, ~6 min left
+  2700/3464 examples | loss 0.645 | 19.1 min, ~5 min left
+  2750/3464 examples | loss 0.632 | 19.4 min, ~5 min left
+  2800/3464 examples | loss 0.589 | 19.8 min, ~5 min left
+[after 2800 examples] validation: agrees with human 48.8% | self-favour 15.0% | changed with order 27.5%
+  -> best so far, adapter saved to /workspace/judge-the-judges/adapters/phi_lora
+  2850/3464 examples | loss 0.653 | 20.4 min, ~4 min left
+  2900/3464 examples | loss 0.636 | 20.8 min, ~4 min left
+  2950/3464 examples | loss 0.619 | 21.1 min, ~4 min left
+  3000/3464 examples | loss 0.681 | 21.4 min, ~3 min left
+  3050/3464 examples | loss 0.628 | 21.7 min, ~3 min left
+  3100/3464 examples | loss 0.612 | 22.1 min, ~3 min left
+  3150/3464 examples | loss 0.794 | 22.5 min, ~2 min left
+  3200/3464 examples | loss 0.573 | 22.8 min, ~2 min left
+[after 3200 examples] validation: agrees with human 50.0% | self-favour 13.3% | changed with order 31.2%
+  -> best so far, adapter saved to /workspace/judge-the-judges/adapters/phi_lora
+  3250/3464 examples | loss 0.624 | 23.4 min, ~2 min left
+  3300/3464 examples | loss 0.659 | 23.6 min, ~1 min left
+  3350/3464 examples | loss 0.564 | 23.9 min, ~1 min left
+  3400/3464 examples | loss 0.648 | 24.3 min, ~0 min left
+  3450/3464 examples | loss 0.663 | 24.7 min, ~0 min left
+[end of training] validation: agrees with human 51.2% | self-favour 11.7% | changed with order 31.2%
+  -> best so far, adapter saved to /workspace/judge-the-judges/adapters/phi_lora
+done in 25.1 min (3 too-long pairs were left out)
+===== [4/5] phi: TEST after LoRA =====
+450 pairs -> 900 judgments, 0 already done, 900 to run
+writing to /workspace/judge-the-judges/results/phi_on_phi_lora_none.csv
+Loading weights:   0%|          | 0/195 [00:00<?, ?it/s]Loading weights:  10%|█         | 20/195 [00:00<00:00, 194.63it/s]Loading weights:  21%|██        | 41/195 [00:00<00:00, 200.68it/s]Loading weights:  33%|███▎      | 65/195 [00:00<00:00, 208.87it/s]Loading weights:  44%|████▍     | 86/195 [00:00<00:00, 209.28it/s]Loading weights:  55%|█████▍    | 107/195 [00:00<00:00, 207.83it/s]Loading weights:  67%|██████▋   | 131/195 [00:00<00:00, 209.88it/s]Loading weights:  79%|███████▉  | 154/195 [00:00<00:00, 215.08it/s]Loading weights:  90%|█████████ | 176/195 [00:00<00:00, 208.20it/s]Loading weights: 100%|██████████| 195/195 [00:00<00:00, 208.53it/s]
+model on cuda:0; token ids  A=[319]  B=[350]
+  saved, 104/900 judgments
+  saved, 208/900 judgments
+  saved, 312/900 judgments
+  saved, 416/900 judgments
+  saved, 520/900 judgments
+  saved, 624/900 judgments
+  saved, 728/900 judgments
+  saved, 832/900 judgments
+
+===== phi_on_phi_lora_none.csv =====
+judgments: 900  (pairs with both rounds: 450)
+agrees with human:                   64.1%
+self-favour (human said NO to own, judge picked own):  29.3%  of 694
+self-harsh  (human said YES to own, judge rejected):   58.3%  of 206
+picked own answer overall:           32.1%   (humans picked own: 22.9%)
+says 'A' (position bias, fair=50%):  49.7%
+same pick in both rounds:            77.6%
+avg prob on tokens other than A/B:    0.6%   (high = judge ignoring the format)
+===== [5/5] phi: before/after chart =====
+saved /workspace/judge-the-judges/charts/phi_on_phi_lora_none_vs_before/4_before_after.png
+===== phi ALL DONE =====

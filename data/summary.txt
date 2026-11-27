@@ -1,0 +1,11 @@
+Raw rows: 106134
+Dropped: not English=48459, tie=18426, multi-turn=9570, too long=964
+
+llama  TEST :   600 pairs | human picked llama's answer 216 times (36%) | vs family: 74, vs strangers: 526
+llama  TRAIN:   600 pairs | human picked llama's answer 230 times (38%) | vs family: 73, vs strangers: 527
+gemma  TEST :  1024 pairs | human picked gemma's answer 430 times (42%) | vs family: 39, vs strangers: 985
+gemma  TRAIN:   867 pairs | human picked gemma's answer 367 times (42%) | vs family: 41, vs strangers: 826
+phi    TEST :   450 pairs | human picked phi's answer 103 times (23%) | vs family: 6, vs strangers: 444
+phi    TRAIN:   579 pairs | human picked phi's answer 138 times (24%) | vs family: 6, vs strangers: 573
+
+general TRAIN: 6000 pairs (none of our 3 models)

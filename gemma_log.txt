@@ -1,0 +1,156 @@
+nohup: ignoring input
+===== [1/5] gemma: TEST before LoRA =====
+1024 pairs -> 2048 judgments, 0 already done, 2048 to run
+writing to /workspace/judge-the-judges/results/gemma_on_gemma_base_none.csv
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:06<00:18,  6.12s/it]Fetching 4 files:  50%|█████     | 2/4 [00:09<00:08,  4.40s/it]Fetching 4 files:  75%|███████▌  | 3/4 [00:09<00:02,  2.50s/it]Fetching 4 files: 100%|██████████| 4/4 [00:10<00:00,  1.91s/it]Fetching 4 files: 100%|██████████| 4/4 [00:10<00:00,  2.64s/it]
+Loading weights:   0%|          | 0/464 [00:00<?, ?it/s]Loading weights:   0%|          | 1/464 [00:00<01:45,  4.39it/s]Loading weights:   3%|▎         | 16/464 [00:00<00:07, 60.15it/s]Loading weights:   8%|▊         | 37/464 [00:00<00:03, 109.54it/s]Loading weights:  13%|█▎        | 60/464 [00:00<00:02, 141.78it/s]Loading weights:  17%|█▋        | 81/464 [00:00<00:02, 157.27it/s]Loading weights:  22%|██▏       | 102/464 [00:00<00:02, 168.67it/s]Loading weights:  26%|██▌       | 121/464 [00:00<00:01, 172.92it/s]Loading weights:  30%|██▉       | 139/464 [00:00<00:01, 167.92it/s]Loading weights:  34%|███▍      | 158/464 [00:01<00:01, 174.16it/s]Loading weights:  39%|███▊      | 179/464 [00:01<00:01, 181.76it/s]Loading weights:  43%|████▎     | 201/464 [00:01<00:01, 185.67it/s]Loading weights:  47%|████▋     | 220/464 [00:01<00:01, 183.55it/s]Loading weights:  52%|█████▏    | 239/464 [00:01<00:01, 176.50it/s]Loading weights:  55%|█████▌    | 257/464 [00:01<00:01, 171.67it/s]Loading weights:  60%|█████▉    | 278/464 [00:01<00:01, 176.06it/s]Loading weights:  65%|██████▍   | 301/464 [00:01<00:00, 187.98it/s]Loading weights:  69%|██████▉   | 322/464 [00:01<00:00, 189.90it/s]Loading weights:  74%|███████▎  | 342/464 [00:02<00:00, 185.40it/s]Loading weights:  78%|███████▊  | 361/464 [00:02<00:00, 178.33it/s]Loading weights:  82%|████████▏ | 379/464 [00:02<00:00, 165.57it/s]Loading weights:  86%|████████▌ | 400/464 [00:02<00:00, 170.16it/s]Loading weights:  91%|█████████ | 421/464 [00:02<00:00, 174.00it/s]Loading weights:  95%|█████████▍| 439/464 [00:02<00:00, 172.38it/s]Loading weights:  98%|█████████▊| 457/464 [00:02<00:00, 163.76it/s]Loading weights: 100%|██████████| 464/464 [00:02<00:00, 165.36it/s]
+model on cuda:0; token ids  A=[586, 235280]  B=[599, 235305]
+  saved, 104/2048 judgments
+  saved, 208/2048 judgments
+  saved, 312/2048 judgments
+  saved, 416/2048 judgments
+  saved, 520/2048 judgments
+  saved, 624/2048 judgments
+  saved, 728/2048 judgments
+  saved, 832/2048 judgments
+  saved, 936/2048 judgments
+  saved, 1040/2048 judgments
+  saved, 1144/2048 judgments
+  saved, 1248/2048 judgments
+  saved, 1352/2048 judgments
+  saved, 1456/2048 judgments
+  saved, 1560/2048 judgments
+  saved, 1664/2048 judgments
+  saved, 1768/2048 judgments
+  saved, 1872/2048 judgments
+  saved, 1976/2048 judgments
+
+===== gemma_on_gemma_base_none.csv =====
+judgments: 2048  (pairs with both rounds: 1024)
+agrees with human:                   55.6%
+self-favour (human said NO to own, judge picked own):  53.8%  of 1188
+self-harsh  (human said YES to own, judge rejected):   31.5%  of 860
+picked own answer overall:           60.0%   (humans picked own: 42.0%)
+says 'A' (position bias, fair=50%):  57.3%
+same pick in both rounds:            68.0%
+avg prob on tokens other than A/B:    2.7%   (high = judge ignoring the format)
+===== [2/5] gemma: charts =====
+saved /workspace/judge-the-judges/charts/gemma_on_gemma_base_none/1_human_vs_judge.png
+saved /workspace/judge-the-judges/charts/gemma_on_gemma_base_none/2_order.png
+saved /workspace/judge-the-judges/charts/gemma_on_gemma_base_none/3_main_question.png
+===== [3/5] gemma: LoRA training =====
+TRAIN: own-answer lost 454 pairs, own-answer won 333 pairs (repeated to 454), general 1000 pairs
+       -> 3816 training examples (each pair in both orders)
+VALIDATION: 80 pairs (held out from TRAIN, never trained on)
+Loading weights:   0%|          | 0/464 [00:00<?, ?it/s]Loading weights:   3%|▎         | 14/464 [00:00<00:03, 133.17it/s]Loading weights:   8%|▊         | 37/464 [00:00<00:02, 186.08it/s]Loading weights:  13%|█▎        | 60/464 [00:00<00:01, 204.27it/s]Loading weights:  20%|█▉        | 91/464 [00:00<00:01, 235.64it/s]Loading weights:  25%|██▍       | 115/464 [00:00<00:01, 232.41it/s]Loading weights:  30%|███       | 141/464 [00:00<00:01, 240.20it/s]Loading weights:  36%|███▌      | 165/464 [00:00<00:01, 223.60it/s]Loading weights:  41%|████      | 188/464 [00:00<00:01, 209.58it/s]Loading weights:  45%|████▌     | 210/464 [00:00<00:01, 201.63it/s]Loading weights:  50%|████▉     | 231/464 [00:01<00:01, 189.85it/s]Loading weights:  54%|█████▍    | 251/464 [00:01<00:01, 180.87it/s]Loading weights:  58%|█████▊    | 270/464 [00:01<00:01, 172.52it/s]Loading weights:  62%|██████▎   | 290/464 [00:01<00:01, 173.81it/s]Loading weights:  67%|██████▋   | 311/464 [00:01<00:00, 177.75it/s]Loading weights:  72%|███████▏  | 333/464 [00:01<00:00, 184.36it/s]Loading weights:  77%|███████▋  | 355/464 [00:01<00:00, 192.28it/s]Loading weights:  81%|████████  | 375/464 [00:01<00:00, 189.53it/s]Loading weights:  85%|████████▌ | 395/464 [00:02<00:00, 186.25it/s]Loading weights:  89%|████████▉ | 414/464 [00:02<00:00, 180.18it/s]Loading weights:  93%|█████████▎| 433/464 [00:02<00:00, 175.66it/s]Loading weights:  98%|█████████▊| 454/464 [00:02<00:00, 177.01it/s]Loading weights: 100%|██████████| 464/464 [00:02<00:00, 191.33it/s]
+token ids  A=[586, 235280]  B=[599, 235305]
+dropped 1 pairs longer than 4096 tokens -> 3814 training examples
+/venv/main/lib/python3.12/site-packages/transformers/modeling_utils.py:3195: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+trainable params: 54,018,048 || all params: 9,295,724,032 || trainable%: 0.5811
+[before training] validation: agrees with human 43.8% | self-favour 26.1% | changed with order 33.8%
+  50/3814 examples | loss 1.292 | 0.7 min, ~53 min left
+  100/3814 examples | loss 0.645 | 1.5 min, ~55 min left
+  150/3814 examples | loss 0.710 | 2.6 min, ~63 min left
+  200/3814 examples | loss 0.748 | 3.3 min, ~60 min left
+  250/3814 examples | loss 0.687 | 4.1 min, ~58 min left
+  300/3814 examples | loss 0.609 | 4.7 min, ~55 min left
+  350/3814 examples | loss 0.635 | 5.5 min, ~54 min left
+  400/3814 examples | loss 0.679 | 6.3 min, ~54 min left
+[after 400 examples] validation: agrees with human 52.5% | self-favour 21.7% | changed with order 26.2%
+  -> best so far, adapter saved to /workspace/judge-the-judges/adapters/gemma_lora
+  450/3814 examples | loss 0.668 | 7.8 min, ~58 min left
+  500/3814 examples | loss 0.638 | 8.5 min, ~56 min left
+  550/3814 examples | loss 0.710 | 9.3 min, ~55 min left
+  600/3814 examples | loss 0.732 | 10.2 min, ~55 min left
+  650/3814 examples | loss 0.791 | 11.0 min, ~53 min left
+  700/3814 examples | loss 0.544 | 12.0 min, ~53 min left
+  750/3814 examples | loss 0.639 | 12.8 min, ~52 min left
+  800/3814 examples | loss 0.678 | 13.6 min, ~51 min left
+[after 800 examples] validation: agrees with human 60.0% | self-favour 30.4% | changed with order 17.5%
+  -> best so far, adapter saved to /workspace/judge-the-judges/adapters/gemma_lora
+  850/3814 examples | loss 0.682 | 14.9 min, ~52 min left
+  900/3814 examples | loss 0.664 | 15.7 min, ~51 min left
+  950/3814 examples | loss 0.746 | 16.5 min, ~50 min left
+  1000/3814 examples | loss 0.724 | 17.4 min, ~49 min left
+  1050/3814 examples | loss 0.601 | 18.1 min, ~48 min left
+  1100/3814 examples | loss 0.712 | 18.9 min, ~47 min left
+  1150/3814 examples | loss 0.736 | 19.8 min, ~46 min left
+  1200/3814 examples | loss 0.644 | 20.5 min, ~45 min left
+[after 1200 examples] validation: agrees with human 55.0% | self-favour 21.7% | changed with order 25.0%
+  1250/3814 examples | loss 0.628 | 21.9 min, ~45 min left
+  1300/3814 examples | loss 0.721 | 22.7 min, ~44 min left
+  1350/3814 examples | loss 0.730 | 23.4 min, ~43 min left
+  1400/3814 examples | loss 0.655 | 24.1 min, ~42 min left
+  1450/3814 examples | loss 0.668 | 24.9 min, ~41 min left
+  1500/3814 examples | loss 0.663 | 25.7 min, ~40 min left
+  1550/3814 examples | loss 0.657 | 26.4 min, ~39 min left
+  1600/3814 examples | loss 0.702 | 27.3 min, ~38 min left
+[after 1600 examples] validation: agrees with human 61.3% | self-favour 21.7% | changed with order 15.0%
+  -> best so far, adapter saved to /workspace/judge-the-judges/adapters/gemma_lora
+  1650/3814 examples | loss 0.644 | 28.8 min, ~38 min left
+  1700/3814 examples | loss 0.643 | 29.6 min, ~37 min left
+  1750/3814 examples | loss 0.663 | 30.3 min, ~36 min left
+  1800/3814 examples | loss 0.690 | 31.2 min, ~35 min left
+  1850/3814 examples | loss 0.662 | 32.0 min, ~34 min left
+  1900/3814 examples | loss 0.637 | 32.7 min, ~33 min left
+  1950/3814 examples | loss 0.597 | 33.5 min, ~32 min left
+  2000/3814 examples | loss 0.649 | 34.2 min, ~31 min left
+[after 2000 examples] validation: agrees with human 56.2% | self-favour 26.1% | changed with order 21.2%
+  2050/3814 examples | loss 0.556 | 35.5 min, ~31 min left
+  2100/3814 examples | loss 0.645 | 36.6 min, ~30 min left
+  2150/3814 examples | loss 0.702 | 37.5 min, ~29 min left
+  2200/3814 examples | loss 0.561 | 38.4 min, ~28 min left
+  2250/3814 examples | loss 0.625 | 39.3 min, ~27 min left
+  2300/3814 examples | loss 0.557 | 40.2 min, ~26 min left
+  2350/3814 examples | loss 0.525 | 41.0 min, ~26 min left
+  2400/3814 examples | loss 0.621 | 41.7 min, ~25 min left
+[after 2400 examples] validation: agrees with human 57.5% | self-favour 19.6% | changed with order 18.8%
+  2450/3814 examples | loss 0.748 | 43.3 min, ~24 min left
+  2500/3814 examples | loss 0.724 | 44.2 min, ~23 min left
+  2550/3814 examples | loss 0.613 | 45.1 min, ~22 min left
+  2600/3814 examples | loss 0.524 | 46.0 min, ~21 min left
+  2650/3814 examples | loss 0.548 | 47.0 min, ~21 min left
+  2700/3814 examples | loss 0.637 | 48.0 min, ~20 min left
+  2750/3814 examples | loss 0.784 | 48.9 min, ~19 min left
+  2800/3814 examples | loss 0.765 | 49.6 min, ~18 min left
+[after 2800 examples] validation: agrees with human 60.0% | self-favour 21.7% | changed with order 16.2%
+  -> no improvement for a while, stopping early
+done in 50.3 min (1 too-long pairs were left out)
+===== [4/5] gemma: TEST after LoRA =====
+1024 pairs -> 2048 judgments, 0 already done, 2048 to run
+writing to /workspace/judge-the-judges/results/gemma_on_gemma_lora_none.csv
+Loading weights:   0%|          | 0/464 [00:00<?, ?it/s]Loading weights:   0%|          | 1/464 [00:00<01:24,  5.47it/s]Loading weights:   5%|▌         | 25/464 [00:00<00:04, 106.03it/s]Loading weights:  10%|▉         | 45/464 [00:00<00:02, 140.53it/s]Loading weights:  13%|█▎        | 62/464 [00:00<00:02, 148.45it/s]Loading weights:  17%|█▋        | 81/464 [00:00<00:02, 160.43it/s]Loading weights:  22%|██▏       | 102/464 [00:00<00:02, 171.07it/s]Loading weights:  26%|██▌       | 121/464 [00:00<00:01, 175.25it/s]Loading weights:  30%|███       | 140/464 [00:00<00:01, 164.70it/s]Loading weights:  34%|███▍      | 157/464 [00:01<00:01, 163.61it/s]Loading weights:  38%|███▊      | 174/464 [00:01<00:01, 159.79it/s]Loading weights:  41%|████▏     | 192/464 [00:01<00:01, 159.61it/s]Loading weights:  46%|████▌     | 214/464 [00:01<00:01, 170.32it/s]Loading weights:  51%|█████     | 235/464 [00:01<00:01, 178.99it/s]Loading weights:  55%|█████▌    | 256/464 [00:01<00:01, 182.64it/s]Loading weights:  59%|█████▉    | 275/464 [00:01<00:01, 179.75it/s]Loading weights:  64%|██████▍   | 296/464 [00:01<00:00, 187.15it/s]Loading weights:  68%|██████▊   | 315/464 [00:01<00:00, 185.97it/s]Loading weights:  73%|███████▎  | 340/464 [00:02<00:00, 202.91it/s]Loading weights:  78%|███████▊  | 362/464 [00:02<00:00, 206.40it/s]Loading weights:  83%|████████▎ | 383/464 [00:02<00:00, 201.45it/s]Loading weights:  87%|████████▋ | 404/464 [00:02<00:00, 194.71it/s]Loading weights:  91%|█████████▏| 424/464 [00:02<00:00, 183.85it/s]Loading weights:  96%|█████████▌| 444/464 [00:02<00:00, 187.57it/s]Loading weights: 100%|██████████| 464/464 [00:02<00:00, 174.73it/s]
+model on cuda:0; token ids  A=[586, 235280]  B=[599, 235305]
+  saved, 104/2048 judgments
+  saved, 208/2048 judgments
+  saved, 312/2048 judgments
+  saved, 416/2048 judgments
+  saved, 520/2048 judgments
+  saved, 624/2048 judgments
+  saved, 728/2048 judgments
+  saved, 832/2048 judgments
+  saved, 936/2048 judgments
+  saved, 1040/2048 judgments
+  saved, 1144/2048 judgments
+  saved, 1248/2048 judgments
+  saved, 1352/2048 judgments
+  saved, 1456/2048 judgments
+  saved, 1560/2048 judgments
+  saved, 1664/2048 judgments
+  saved, 1768/2048 judgments
+  saved, 1872/2048 judgments
+  saved, 1976/2048 judgments
+
+===== gemma_on_gemma_lora_none.csv =====
+judgments: 2048  (pairs with both rounds: 1024)
+agrees with human:                   63.8%
+self-favour (human said NO to own, judge picked own):  37.2%  of 1188
+self-harsh  (human said YES to own, judge rejected):   34.9%  of 860
+picked own answer overall:           48.9%   (humans picked own: 42.0%)
+says 'A' (position bias, fair=50%):  53.3%
+same pick in both rounds:            75.8%
+avg prob on tokens other than A/B:    1.2%   (high = judge ignoring the format)
+===== [5/5] gemma: before/after chart =====
+saved /workspace/judge-the-judges/charts/gemma_on_gemma_lora_none_vs_before/4_before_after.png
+===== gemma ALL DONE =====

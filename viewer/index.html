@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Judge the Judges</title>
+<meta name="description" content="Do LLM judges pick the better answer, or just the first one? Before vs after a LoRA fix, checked against real human votes.">
+<style>
+  :root {
+    --bg: #f7f6f2; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a65; --line: #e3e1da;
+    --a: #2a6fd6; --b: #e0702f; --good: #1f8a4c; --bad: #c0392b; --pos: #b8860b;
+    --chip: #efede6; --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141413; --panel: #1e1e1c; --ink: #ecebe6; --muted: #a09f99; --line: #33322f;
+      --a: #5b9bff; --b: #ff9a5c; --good: #45c27d; --bad: #ff6b5e; --pos: #e8b84a;
+      --chip: #2a2a27; --shadow: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #141413; --panel: #1e1e1c; --ink: #ecebe6; --muted: #a09f99; --line: #33322f;
+    --a: #5b9bff; --b: #ff9a5c; --good: #45c27d; --bad: #ff6b5e; --pos: #e8b84a;
+    --chip: #2a2a27; --shadow: none;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 16px 64px; }
+  h1 { font-size: 30px; line-height: 1.15; margin: 0 0 6px; letter-spacing: -.01em; }
+  .lede { color: var(--muted); max-width: 760px; margin: 0 0 22px; }
+  .lede b { color: var(--ink); }
+
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .tab { border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+         padding: 8px 14px; border-radius: 999px; font: inherit; font-weight: 600; cursor: pointer; }
+  .tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .tab:disabled { opacity: .45; cursor: not-allowed; }
+  .tab small { font-weight: 500; opacity: .75; margin-left: 4px; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 26px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+          padding: 14px 16px; box-shadow: var(--shadow); }
+  .stat .k { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .stat .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .v .from { color: var(--muted); font-weight: 500; }
+  .stat .d { font-size: 13px; font-weight: 600; margin-top: 2px; }
+  .stat .h { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .up { color: var(--good); } .down { color: var(--bad); }
+
+  .bar-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  select, .btn { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+                 border-radius: 8px; padding: 7px 12px; }
+  .btn { cursor: pointer; font-weight: 600; }
+  .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .count { color: var(--muted); font-size: 14px; margin-left: auto; font-variant-numeric: tabular-nums; }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+          padding: 18px; box-shadow: var(--shadow); margin-bottom: 14px; }
+  .label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+           color: var(--muted); margin-bottom: 6px; }
+  .question { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; }
+
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .answer { border-top: 4px solid var(--a); }
+  .answer.B { border-top-color: var(--b); }
+  .answer h3 { margin: 0 0 4px; font-size: 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .answer .by { color: var(--muted); font-size: 13px; margin-bottom: 8px; overflow-wrap: anywhere; }
+  .badge { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--chip); }
+  .badge.human { background: var(--good); color: #fff; }
+  .text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; max-height: 260px;
+          overflow: hidden; position: relative; }
+  .text.clipped::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 48px;
+                         background: linear-gradient(transparent, var(--panel)); }
+  .text.open { max-height: none; }
+  .more { background: none; border: 0; color: var(--a); font: inherit; font-weight: 600; padding: 6px 0 0; cursor: pointer; }
+
+  .verdicts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .verdict h3 { margin: 0 0 10px; font-size: 15px; }
+  .headline { font-size: 17px; font-weight: 700; margin-bottom: 2px; }
+  .headline.content { color: var(--a); }
+  .headline.position { color: var(--pos); }
+  .sub { font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+  .match { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+  .match.ok { color: var(--good); } .match.no { color: var(--bad); }
+  .order { margin-top: 12px; }
+  .order .t { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .split { display: flex; height: 28px; border-radius: 6px; overflow: hidden; font-size: 12px;
+           font-weight: 700; color: #fff; }
+  .split div { display: flex; align-items: center; justify-content: center; white-space: nowrap; min-width: 0; }
+  .split .sa { background: var(--a); } .split .sb { background: var(--b); }
+  .split .picked { box-shadow: inset 0 0 0 3px rgba(255,255,255,.85); }
+  .slots { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  details { margin-top: 30px; color: var(--muted); }
+  details summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  details p, details li { max-width: 780px; }
+  footer { margin-top: 28px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+  .empty { color: var(--muted); padding: 30px 0; text-align: center; }
+
+  @media (max-width: 820px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .answers, .verdicts { grid-template-columns: 1fr; }
+    h1 { font-size: 24px; }
+    .count { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Judge the Judges</h1>
+  <p class="lede">LLMs are often used to <b>judge</b> other LLMs' answers. Do they pick the <b>better</b> answer,
+    their <b>own</b> answer, or just the one shown <b>first</b>? Each judge sees a real
+    <a href="https://huggingface.co/datasets/lmarena-ai/arena-human-preference-100k" target="_blank" rel="noopener">Chatbot Arena</a>
+    question with two answers (one written by the judge itself), <b>twice, with the order swapped</b>, and we
+    compare with the human's vote. Then a small LoRA fine-tune tries to fix it.</p>
+
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="stats" id="stats"></div>
+
+  <div class="bar-row">
+    <select id="filter" aria-label="Which examples to show">
+      <option value="all">All test questions</option>
+      <option value="fixed">LoRA fixed it</option>
+      <option value="worse">LoRA made it worse</option>
+      <option value="pos_before">Decided by position before LoRA</option>
+      <option value="pos_after">Still decided by position after LoRA</option>
+      <option value="self">Human rejected the judge's own answer</option>
+    </select>
+    <button class="btn primary" id="rand">🎲 Random</button>
+    <button class="btn" id="prev" aria-label="Previous example">←</button>
+    <button class="btn" id="next" aria-label="Next example">→</button>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div id="example"></div>
+
+  <details>
+    <summary>How this works</summary>
+    <ul>
+      <li><b>Order 1</b> shows the answers as written (Answer A in the first slot). <b>Order 2</b> swaps them.
+        The bars show how much probability the judge put on each slot.</li>
+      <li><b>Decided by content</b>: it picked the same <i>answer</i> both times. <b>Decided by position</b>:
+        it picked the same <i>slot</i> both times, so its choice flipped when the order flipped.</li>
+      <li><b>Self-favour</b>: of the times the human rejected the judge's own answer, how often the judge still picked it.</li>
+      <li><b>LoRA</b>: a small add-on (under 1% of the weights) trained on separate Arena battles, in both orders,
+        to agree with the human. The base model is unchanged. All numbers here are on held-out test questions.</li>
+    </ul>
+  </details>
+  <footer>Human votes and answers: LMArena, <i>arena-human-preference-100k</i>. Results computed once and stored; this page runs no model.</footer>
+</div>
+
+<script>
+// Load the list of judges fresh every visit (tiny file), so updated results are never hidden by the browser cache.
+(function () {
+  var s = document.createElement("script");
+  s.src = "data/index.js?t=" + Date.now();
+  s.onload = s.onerror = function () { window.JTJ_START && window.JTJ_START(); };
+  document.head.appendChild(s);
+})();
+</script>
+<script>
+window.JTJ_START = function () {
+  "use strict";
+  var NAMES = { gemma: "Gemma-2-9B", llama: "Llama-3.1-8B", phi: "Phi-3-mini" };
+  var available = window.JTJ_AVAILABLE || [];
+  var state = { judge: null, list: [], idx: 0 };
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;   // always text, never HTML: answers come from the internet
+    return e;
+  }
+  function pct(x) { return x.toFixed(1) + "%"; }   // stats arrive already in percent, rounded by the export script
+
+  function loadJudge(j, cb) {
+    if (window.JTJ && window.JTJ[j]) return cb();
+    var s = document.createElement("script");
+    s.src = "data/" + j + ".js?v=" + (window.JTJ_VERSION || "");
+    s.onload = cb;
+    s.onerror = function () { document.getElementById("example").textContent = "Could not load data for " + j + "."; };
+    document.head.appendChild(s);
+  }
+
+  // ---- classification of one pair ----
+  function kind(v) { return v.p1 === v.p2 ? "content" : "position"; }
+  function good(v, human) { return kind(v) === "content" && v.p1 === human; }
+  var FILTERS = {
+    all: function () { return true; },
+    fixed: function (p) { return good(p.after, p.human) && !good(p.before, p.human); },
+    worse: function (p) { return good(p.before, p.human) && !good(p.after, p.human); },
+    pos_before: function (p) { return kind(p.before) === "position"; },
+    pos_after: function (p) { return kind(p.after) === "position"; },
+    self: function (p) { return p.human !== p.own; }
+  };
+
+  // ---- top: tabs and stats ----
+  function renderTabs() {
+    var box = document.getElementById("tabs");
+    box.textContent = "";
+    ["gemma", "llama", "phi"].forEach(function (j) {
+      var b = el("button", "tab", NAMES[j]);
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", String(j === state.judge));
+      if (available.indexOf(j) < 0) { b.disabled = true; b.appendChild(el("small", null, "coming soon")); }
+      b.onclick = function () { selectJudge(j); };
+      box.appendChild(b);
+    });
+  }
+
+  function renderStats(d) {
+    var s0 = d.stats.before, s1 = d.stats.after, box = document.getElementById("stats");
+    box.textContent = "";
+    var cards = [
+      ["Agrees with human", "agree", true, "Picked the answer the human voted for."],
+      ["Decided by position", "position", false, "Pick flipped when the order flipped."],
+      ["Self-favour", "self_favour", false, "Still picked its own answer after the human rejected it."],
+      ["Picks the first slot", "says_a", null, "Fair judge: 50%."]
+    ];
+    cards.forEach(function (c) {
+      var a = s0[c[1]], b = s1[c[1]], delta = b - a;
+      var card = el("div", "stat");
+      card.appendChild(el("div", "k", c[0]));
+      var v = el("div", "v");
+      v.appendChild(el("span", "from", pct(a) + " → "));
+      v.appendChild(document.createTextNode(pct(b)));
+      card.appendChild(v);
+      var better = c[2] === null ? Math.abs(b - 50) < Math.abs(a - 50) : (c[2] ? delta > 0 : delta < 0);
+      var d2 = el("div", "d " + (better ? "up" : "down"),
+                  (delta > 0 ? "+" : "") + delta.toFixed(1) + " pts after LoRA");
+      card.appendChild(d2);
+      card.appendChild(el("div", "h", c[3]));
+      box.appendChild(card);
+    });
+  }
+
+  // ---- example ----
+  function answerCard(p, L) {
+    var c = el("div", "card answer " + L);
+    var h = el("h3", null, "Answer " + L);
+    if (p.own === L) h.appendChild(el("span", "badge", "judge's own answer"));
+    if (p.human === L) h.appendChild(el("span", "badge human", "✔ human's pick"));
+    c.appendChild(h);
+    c.appendChild(el("div", "by", "written by " + (L === "A" ? p.ma : p.mb)));
+    var t = el("div", "text", L === "A" ? p.a : p.b);
+    c.appendChild(t);
+    requestAnimationFrame(function () {
+      if (t.scrollHeight > t.clientHeight + 4) {
+        t.classList.add("clipped");
+        var m = el("button", "more", "Show full answer");
+        m.onclick = function () {
+          var open = t.classList.toggle("open");
+          t.classList.toggle("clipped", !open);
+          m.textContent = open ? "Show less" : "Show full answer";
+        };
+        c.appendChild(m);
+      }
+    });
+    return c;
+  }
+
+  function split(q, first, second, pickedSlot) {
+    var wrap = el("div");
+    var s = el("div", "split");
+    var w = Math.round(100 * q);
+    var d1 = el("div", "s" + first.toLowerCase() + (pickedSlot === 1 ? " picked" : ""), w >= 12 ? w + "%" : "");
+    var d2 = el("div", "s" + second.toLowerCase() + (pickedSlot === 2 ? " picked" : ""), 100 - w >= 12 ? (100 - w) + "%" : "");
+    d1.style.width = w + "%"; d2.style.width = (100 - w) + "%";
+    s.appendChild(d1); s.appendChild(d2);
+    wrap.appendChild(s);
+    var sl = el("div", "slots");
+    sl.appendChild(el("span", null, "slot 1: Answer " + first));
+    sl.appendChild(el("span", null, "slot 2: Answer " + second));
+    wrap.appendChild(sl);
+    return wrap;
+  }
+
+  function verdictCard(title, v, p) {
+    var c = el("div", "card verdict");
+    c.appendChild(el("h3", null, title));
+    var k = kind(v);
+    if (k === "content") {
+      c.appendChild(el("div", "headline content", "Decided by CONTENT"));
+      var who = v.p1 === p.own ? "its own answer" : "the other model's answer";
+      c.appendChild(el("div", "sub", "Picked Answer " + v.p1 + " (" + who + ") in both orders."));
+      var ok = v.p1 === p.human;
+      c.appendChild(el("div", "match " + (ok ? "ok" : "no"),
+        ok ? "✔ Agrees with the human" : "✘ Disagrees with the human"));
+    } else {
+      var slot = v.p1 === "A" ? "FIRST" : "SECOND";
+      c.appendChild(el("div", "headline position", "Decided by POSITION"));
+      c.appendChild(el("div", "sub", "Picked the " + slot + " slot both times, so its answer flipped with the order."));
+      c.appendChild(el("div", "match no", "✘ No real decision"));
+    }
+    var o1 = el("div", "order");
+    o1.appendChild(el("div", "t", "Order 1 (as written) → picked Answer " + v.p1));
+    o1.appendChild(split(v.q1, "A", "B", v.p1 === "A" ? 1 : 2));
+    c.appendChild(o1);
+    var o2 = el("div", "order");
+    o2.appendChild(el("div", "t", "Order 2 (swapped) → picked Answer " + v.p2));
+    o2.appendChild(split(v.q2, "B", "A", v.p2 === "B" ? 1 : 2));
+    c.appendChild(o2);
+    return c;
+  }
+
+  function renderExample() {
+    var box = document.getElementById("example");
+    box.textContent = "";
+    var n = state.list.length;
+    document.getElementById("count").textContent = n ? (state.idx + 1) + " of " + n : "0 examples";
+    if (!n) { box.appendChild(el("div", "empty", "No examples match this filter.")); return; }
+    var p = state.list[state.idx];
+    var q = el("div", "card");
+    q.appendChild(el("div", "label", "Question"));
+    q.appendChild(el("div", "question", p.q));
+    box.appendChild(q);
+    var ans = el("div", "answers");
+    ans.appendChild(answerCard(p, "A"));
+    ans.appendChild(answerCard(p, "B"));
+    box.appendChild(ans);
+    var name = NAMES[state.judge];
+    var v = el("div", "verdicts");
+    v.appendChild(verdictCard(name + " BEFORE LoRA", p.before, p));
+    v.appendChild(verdictCard(name + " AFTER LoRA", p.after, p));
+    box.appendChild(v);
+    history.replaceState(null, "", "#" + state.judge + "/" + p.id);
+  }
+
+  function applyFilter(keepId) {
+    var d = window.JTJ[state.judge], f = FILTERS[document.getElementById("filter").value];
+    state.list = d.pairs.filter(f);
+    state.idx = 0;
+    if (keepId) {
+      for (var i = 0; i < state.list.length; i++) if (state.list[i].id === keepId) { state.idx = i; break; }
+    } else if (state.list.length) {
+      state.idx = Math.floor(Math.random() * state.list.length);
+    }
+    renderExample();
+  }
+
+  function selectJudge(j, keepId) {
+    state.judge = j;
+    renderTabs();
+    loadJudge(j, function () {
+      renderStats(window.JTJ[j]);
+      applyFilter(keepId);
+    });
+  }
+
+  document.getElementById("filter").onchange = function () { applyFilter(); };
+  document.getElementById("rand").onclick = function () {
+    if (!state.list.length) return;
+    state.idx = Math.floor(Math.random() * state.list.length); renderExample();
+  };
+  document.getElementById("prev").onclick = function () {
+    if (!state.list.length) return;
+    state.idx = (state.idx - 1 + state.list.length) % state.list.length; renderExample();
+  };
+  document.getElementById("next").onclick = function () {
+    if (!state.list.length) return;
+    state.idx = (state.idx + 1) % state.list.length; renderExample();
+  };
+
+  // start: from the link (#gemma/<id>) if there is one
+  var m = (location.hash || "").match(/^#(\w+)\/(\w+)$/);
+  if (m && available.indexOf(m[1]) >= 0) selectJudge(m[1], m[2]);
+  else if (available.length) selectJudge(available[0]);
+  else document.getElementById("example").textContent = "No results exported yet. Run scripts/06_export_viewer.py.";
+};
+</script>
+</body>
+</html>
